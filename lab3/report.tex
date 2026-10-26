@@ -1,0 +1,709 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{newunicodechar}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+
+% Adjust header height for fancyhdr
+\setlength{\headheight}{15pt}
+\addtolength{\topmargin}{-3pt}
+
+% Romanian Unicode support for standard pdflatex
+\newunicodechar{Ă}{\v{A}}
+\newunicodechar{ă}{\v{a}}
+\newunicodechar{Â}{\^{A}}
+\newunicodechar{â}{\^{a}}
+\newunicodechar{Î}{\^{I}}
+\newunicodechar{î}{\^{i}}
+\newunicodechar{Ș}{\c{S}}
+\newunicodechar{ș}{\c{s}}
+\newunicodechar{Ț}{\c{T}}
+\newunicodechar{ț}{\c{t}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue
+}
+
+% Code listing configuration matching lab1 style
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codegreen}{rgb}{0.13,0.55,0.13}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    frame=single, 
+    rulecolor=\color{gray!40},
+    breaklines=true, 
+    columns=fullflexible,
+    keepspaces=true, 
+    showstringspaces=false, 
+    upquote=true,
+    extendedchars=true,
+    literate=
+        {Ă}{{\v{A}}}1
+        {ă}{{\v{a}}}1
+        {Â}{{\^{A}}}1
+        {â}{{\^{a}}}1
+        {Î}{{\^{I}}}1
+        {î}{{\^{i}}}1
+        {Ș}{{\c{S}}}1
+        {ș}{{\c{s}}}1
+        {Ț}{{\c{T}}}1
+        {ț}{{\c{t}}}1
+}
+
+\lstdefinestyle{csharpstyle}{
+    language={[Sharp]C},
+    backgroundcolor=\color{codebg},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{gray!40},
+    upquote=true,
+    extendedchars=true,
+    literate=
+        {Ă}{{\v{A}}}1
+        {ă}{{\v{a}}}1
+        {Â}{{\^{A}}}1
+        {â}{{\^{a}}}1
+        {Î}{{\^{I}}}1
+        {î}{{\^{i}}}1
+        {Ș}{{\c{S}}}1
+        {ș}{{\c{s}}}1
+        {Ț}{{\c{T}}}1
+        {ț}{{\c{t}}}1
+}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Cryptography and Security -- Lab 3}
+\rhead{Iulian Pavlov, FAF-241}
+\cfoot{\thepage}
+
+\begin{document}
+
+% ============================================================================
+% 1. TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+    \includegraphics[width=0.3\textwidth]{logo.png} \\[0.2cm] 
+    
+    \textbf{MINISTRY OF EDUCATION, CULTURE AND RESEARCH \\ OF THE REPUBLIC OF MOLDOVA} \\[0.3cm]
+    
+    \textbf{Technical University of Moldova \\ Faculty of Computers, Informatics and Microelectronics \\ Department of Software and Automation Engineering} \\[2cm]
+    
+    \textbf{Iulian Pavlov, FAF-241}\\[0.5cm]
+    
+    \Huge \textbf{Report} \\[0.5cm]
+    
+    \large Laboratory work nr. 3 \\[0.5cm]
+    
+    \textbf{Polyalphabetic Ciphers: \\ The Playfair Cipher in Romanian with Clean Architecture} \\[2.8cm]
+
+    \begin{flushright}
+        \textit{Checked by:} \\
+        \textbf{Zaica Maia}, \textit{University Assistant} \\
+        Department of Software and Automation Engineering, \\
+        FCIM Faculty, UTM 
+    \end{flushright}
+    \vfill
+    
+    Chișinău -- 2026
+\end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% 2. OBJECTIVES
+% ============================================================================
+\section{Objectives}
+\begin{enumerate}
+    \item Study the fundamental theoretical concepts of polyalphabetic and digraphic substitution cryptosystems, understanding how they suppress monoalphabetic frequency distributions.
+    \item Design and implement the \textbf{Playfair Cipher} (Task 3.1) specifically adapted for natural language processing in Romanian using a 30-letter reduced alphabet ($J \mapsto I$) structured in an optimal $6 \times 5$ matrix.
+    \item Refactor the software architecture into a decoupled, clean system adhering strictly to the \textbf{Single Responsibility Principle (SRP)}:
+    \begin{itemize}
+        \item \texttt{Digram}: an immutable domain model representing character pairs.
+        \item \texttt{PlayfairMatrix}: matrix allocation, key placement, $O(1)$ coordinate lookup, and visual grid rendering.
+        \item \texttt{TextPreprocessor}: whitespace removal, character normalization ($J \mapsto I$), digram formation, duplicate-letter filler injection (\texttt{X}/\texttt{Z}), and trailing padding.
+        \item \texttt{PlayfairCipher}: cryptographic transformation engine implementing the geometric substitution rules (Same Row, Same Column, Rectangle).
+        \item \texttt{Logger}: presentation and user input validation layer with clear English diagnostics.
+        \item \texttt{Program}: CLI entry point and automated unit verification suite.
+    \end{itemize}
+    \item Enforce all laboratory constraints: minimum key length $|K| \ge 7$, strict alphabetical range validation ('A'--'Z', 'a'--'z', including Romanian diacritics \texttt{Ă, Â, Î, Ș, Ț}), automated space elimination, and actionable user feedback upon detection of invalid characters.
+    \item Rigorously verify encryption, decryption, and error handling through step-by-step console tracking and automated test suites.
+\end{enumerate}
+
+% ============================================================================
+% 3. THEORETICAL BACKGROUND
+% ============================================================================
+\section{Theoretical Background}
+
+\subsection{Monoalphabetic vs. Polyalphabetic and Polygraphic Ciphers}
+In monoalphabetic substitution schemes (such as the classical Caesar cipher studied in Laboratory 1), every character in the plaintext maps to a single, fixed ciphertext character. Consequently, the natural frequency distribution of letters in the language is directly preserved in the ciphertext. As verified in Laboratory 2 through cryptanalysis, an adversary can easily reconstruct the entire key using letter and digram frequencies.
+
+To prevent frequency analysis, cryptographers developed two key paradigms:
+\begin{enumerate}
+    \item \textbf{Polyalphabetic Substitution}: A single character can be enciphered into multiple different ciphertext characters across the message (e.g., Alberti disk, Vigenère cipher).
+    \item \textbf{Polygraphic Substitution}: Instead of encrypting characters in isolation, the algorithm encrypts groups of characters simultaneously. The Playfair cipher is the earliest practical \textbf{digraphic substitution cipher}.
+\end{enumerate}
+
+By operating on digraphs (pairs of two letters), the Playfair cipher squares the alphabet space: while single letters in Romanian offer only 31 states, digraphs offer $30 \times 30 = 900$ distinct combinations. This drastically flattens individual letter frequency peaks.
+
+\subsection{The Playfair Cipher}
+
+\subsubsection{Historical Background}
+The Playfair cipher was invented in 1854 by the English scientist Sir Charles Wheatstone, but bears the name of his close friend, Baron Lyon Playfair, who advocated for its official adoption by the British military. It was officially employed by the British forces in the Boer War and throughout World War I for rapid field tactical communications due to its simplicity, requiring only pencil and paper without mechanical machinery.
+
+\subsubsection{Adapting the Playfair Matrix for the Romanian Alphabet}
+In English, the standard Playfair cipher employs a $5 \times 5 = 25$ cell matrix, requiring the merging of letters \texttt{I} and \texttt{J} ($J \mapsto I$) or the omission of \texttt{Q}.
+
+The standard Romanian alphabet comprises $N = 31$ letters:
+\begin{center}
+\small \texttt{A, Ă, Â, B, C, D, E, F, G, H, I, Î, J, K, L, M, N, O, P, Q, R, S, Ș, T, Ț, U, V, W, X, Y, Z}
+\end{center}
+
+As outlined in the laboratory guidelines, when the language alphabet has more letters, an alternative matrix configuration such as $6 \times 5 = 30$ cells is utilized. By substituting the letter \texttt{J} with \texttt{I} ($J \mapsto I$), exactly $30$ unique letters remain. These 30 letters populate a $6 \text{ rows} \times 5 \text{ columns}$ matrix:
+\begin{equation}
+    |\mathcal{M}| = 6 \times 5 = 30
+\end{equation}
+
+\subsubsection{Digraph Preprocessing Rules}
+Before encryption, plaintext undergoes standardized transformation:
+\begin{enumerate}
+    \item \textbf{Cleaning}: All whitespace and punctuation are stripped; all letters are capitalized.
+    \item \textbf{Normalization}: Occurrences of \texttt{J} are mapped to \texttt{I}.
+    \item \textbf{Partitioning into Digraphs}: The text is traversed from left to right in pairs.
+    \item \textbf{Duplicate Letter Separation}: If two consecutive letters within the same digraph are identical (e.g., \texttt{EE}), a rare filler character (\texttt{X}, or \texttt{Z} if the character is \texttt{X}) is inserted between them. Only the first character is consumed, and pairing resumes with the second character.
+    \item \textbf{Trailing Padding}: If the total character count is odd after filler insertion, a padding character (\texttt{X}, or \texttt{Z}) is appended to form the final complete digraph.
+\end{enumerate}
+
+\subsubsection{Geometric Transformation Rules}
+Let $M$ denote the $6 \times 5$ matrix. For each digraph $(p_1, p_2)$ with row and column positions $(r_1, c_1)$ and $(r_2, c_2)$ in $M$:
+\begin{enumerate}
+    \item \textbf{Same Row Rule} ($r_1 = r_2$): Both characters are replaced by the characters immediately to their right within the same row, wrapping around to the first column:
+    \begin{equation}
+        c_1' = M[r_1, (c_1 + 1) \bmod 5], \quad c_2' = M[r_2, (c_2 + 1) \bmod 5]
+    \end{equation}
+    
+    \item \textbf{Same Column Rule} ($c_1 = c_2$): Both characters are replaced by the characters immediately below them within the same column, wrapping around to the top row:
+    \begin{equation}
+        c_1' = M[(r_1 + 1) \bmod 6, c_1], \quad c_2' = M[(r_2 + 1) \bmod 6, c_2]
+    \end{equation}
+    
+    \item \textbf{Rectangle Rule} ($r_1 \neq r_2$ and $c_1 \neq c_2$): The two characters define the opposite corners of a rectangle. Each character is replaced by the character in its own row and the column of the other character:
+    \begin{equation}
+        c_1' = M[r_1, c_2], \quad c_2' = M[r_2, c_1]
+    \end{equation}
+\end{enumerate}
+
+\subsubsection{Decryption Transformation}
+Decryption precisely reverses the geometric shifts:
+\begin{itemize}
+    \item \textbf{Same Row}: Shift left with modular wrap-around: $(c - 1 + 5) \bmod 5$.
+    \item \textbf{Same Column}: Shift upward with modular wrap-around: $(r - 1 + 6) \bmod 6$.
+    \item \textbf{Rectangle}: The transformation is strictly symmetric and self-inverting: $p_1 = M[r_1, c_2], p_2 = M[r_2, c_1]$.
+\end{itemize}
+
+% ============================================================================
+% 4. CLEAN ARCHITECTURE IMPLEMENTATION
+% ============================================================================
+\section{Clean Architecture Implementation}
+
+To ensure high maintainability, testability, and adherence to modern software design patterns, the codebase was decomposed into dedicated classes with clearly segregated responsibilities.
+
+\subsection{Domain Model: Digram (\texttt{Digram.cs})}
+An immutable record struct encapsulates a character pair, eliminating string manipulation overhead during digraph processing:
+
+\begin{lstlisting}[style=csharpstyle, caption={Digram record struct in Digram.cs}]
+namespace Lab3;
+
+/// <summary>
+/// Represents an immutable pair of characters (digraph/digram) processed by the Playfair cipher.
+/// </summary>
+public readonly record struct Digram(char First, char Second)
+{
+    public override string ToString() => $"{First}{Second}";
+}
+\end{lstlisting}
+
+\subsection{Matrix Representation: PlayfairMatrix (\texttt{PlayfairMatrix.cs})}
+Encapsulates grid layout, secret key deduction, $O(1)$ position lookups via an internal hash map, coordinate bounds checking, and matrix printing.
+
+\begin{lstlisting}[style=csharpstyle, caption={PlayfairMatrix class in PlayfairMatrix.cs}]
+namespace Lab3;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+/// <summary>
+/// Encapsulates the 6x5 Playfair matrix representation, key layout construction, 
+/// position lookups, and visual display for the Romanian 30-letter alphabet (J mapped to I).
+/// </summary>
+public class PlayfairMatrix
+{
+    public const int Rows = 6;
+    public const int Cols = 5;
+
+    private readonly char[,] _grid = new char[Rows, Cols];
+    private readonly Dictionary<char, (int Row, int Col)> _positions = new();
+
+    public string SecretKey { get; }
+    public char[] AlphabetUsed { get; }
+
+    public PlayfairMatrix(string key, char[]? alphabet = null)
+    {
+        SecretKey = key;
+        AlphabetUsed = alphabet ?? Alphabet.RomanianPlayfairAlphabet;
+        BuildGrid(key, AlphabetUsed);
+    }
+
+    private void BuildGrid(string key, char[] alphabet)
+    {
+        var used = new HashSet<char>();
+        var sequence = new List<char>();
+
+        // 1. Place unique characters from secret key (converting 'J' -> 'I')
+        foreach (char c in key.ToUpper()) {
+            char norm = (c == 'J') ? 'I' : c;
+            if (alphabet.Contains(norm) && used.Add(norm)) {
+                sequence.Add(norm);
+            }
+        }
+
+        // 2. Append all remaining unused alphabet characters in alphabetical order
+        foreach (char c in alphabet) {
+            char norm = (c == 'J') ? 'I' : c;
+            if (used.Add(norm)) {
+                sequence.Add(norm);
+            }
+        }
+
+        // 3. Populate 6x5 matrix and fast position lookup dictionary
+        int index = 0;
+        for (int r = 0; r < Rows; r++) {
+            for (int c = 0; c < Cols; c++) {
+                char ch = sequence[index++];
+                _grid[r, c] = ch;
+                _positions[ch] = (r, c);
+            }
+        }
+    }
+
+    public (int Row, int Col) GetPosition(char c)
+    {
+        char norm = (char.ToUpper(c) == 'J') ? 'I' : char.ToUpper(c);
+        if (_positions.TryGetValue(norm, out var pos)) {
+            return pos;
+        }
+        throw new ArgumentException($"Character '{c}' was not found in the Playfair matrix.");
+    }
+
+    public char GetChar(int row, int col)
+    {
+        int r = (row % Rows + Rows) % Rows;
+        int c = (col % Cols + Cols) % Cols;
+        return _grid[r, c];
+    }
+}
+\end{lstlisting}
+
+\subsection{Text Preprocessing: TextPreprocessor (\texttt{TextPreprocessor.cs})}
+Dedicated exclusively to text cleaning, mapping $J \mapsto I$, partitioning text into digrams, handling duplicate consecutive letters with filler injection, and padding.
+
+\begin{lstlisting}[style=csharpstyle, caption={Digraph preprocessing in TextPreprocessor.cs}]
+namespace Lab3;
+
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+/// <summary>
+/// Handles text preprocessing for the Playfair cipher:
+/// normalizes characters (J -> I), removes whitespace, partitions text into digrams,
+/// injects filler characters for identical letters, and applies padding.
+/// </summary>
+public static class TextPreprocessor
+{
+    public const char DefaultFiller = 'X';
+    public const char SecondaryFiller = 'Z';
+
+    public static string CleanAndNormalize(string text)
+    {
+        var sb = new StringBuilder();
+        foreach (char c in text.ToUpper()) {
+            if (char.IsWhiteSpace(c)) continue;
+            char norm = (c == 'J') ? 'I' : c;
+            sb.Append(norm);
+        }
+        return sb.ToString();
+    }
+
+    public static List<Digram> PreparePlaintext(string text)
+    {
+        string raw = CleanAndNormalize(text);
+        var digrams = new List<Digram>();
+
+        int i = 0;
+        while (i < raw.Length) {
+            char first = raw[i];
+            if (i == raw.Length - 1) {
+                char pad = (first == DefaultFiller) ? SecondaryFiller : DefaultFiller;
+                digrams.Add(new Digram(first, pad));
+                i++;
+            } else {
+                char second = raw[i + 1];
+                if (first == second) {
+                    char filler = (first == DefaultFiller) ? SecondaryFiller : DefaultFiller;
+                    digrams.Add(new Digram(first, filler));
+                    i++;
+                } else {
+                    digrams.Add(new Digram(first, second));
+                    i += 2;
+                }
+            }
+        }
+        return digrams;
+    }
+}
+\end{lstlisting}
+
+\subsection{Cryptographic Engine: PlayfairCipher (\texttt{PlayfairCipher.cs})}
+Implements the core geometric transformations on digrams for encryption and decryption.
+
+\begin{lstlisting}[style=csharpstyle, caption={Cryptographic transformations in PlayfairCipher.cs}]
+namespace Lab3;
+
+public class PlayfairCipher
+{
+    public PlayfairMatrix Matrix { get; }
+    public PlayfairCipher(string key, char[]? alphabet = null) =>
+        Matrix = new PlayfairMatrix(key, alphabet);
+
+    public Digram EncryptDigram(Digram input, out string ruleApplied)
+    {
+        var (r1, c1) = Matrix.GetPosition(input.First);
+        var (r2, c2) = Matrix.GetPosition(input.Second);
+
+        if (r1 == r2) {
+            // Same row: shift right (modulo Cols)
+            char cOut1 = Matrix.GetChar(r1, c1 + 1);
+            char cOut2 = Matrix.GetChar(r2, c2 + 1);
+            ruleApplied = "Same row (shift right)";
+            return new Digram(cOut1, cOut2);
+        } else if (c1 == c2) {
+            // Same column: shift down (modulo Rows)
+            char cOut1 = Matrix.GetChar(r1 + 1, c1);
+            char cOut2 = Matrix.GetChar(r2 + 1, c2);
+            ruleApplied = "Same column (shift down)";
+            return new Digram(cOut1, cOut2);
+        } else {
+            // Rectangle: swap columns
+            char cOut1 = Matrix.GetChar(r1, c2);
+            char cOut2 = Matrix.GetChar(r2, c1);
+            ruleApplied = "Rectangle (swap columns)";
+            return new Digram(cOut1, cOut2);
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Input Validation: Logger (\texttt{Logger.cs})}
+Provides safe reading and diagnostic feedback in English:
+
+\begin{lstlisting}[style=csharpstyle, caption={Validation routines in Logger.cs}]
+public static bool ValidateText(string text, char[] alphabet, out char invalidChar)
+{
+    invalidChar = '\0';
+    if (string.IsNullOrEmpty(text)) {
+        Console.WriteLine("[Error] Text cannot be empty.");
+        return false;
+    }
+    foreach (char c in text) {
+        if (char.IsWhiteSpace(c)) continue;
+        if (!IsLetterInAlphabet(c, alphabet)) {
+            invalidChar = c;
+            Console.WriteLine($"[Error] Character '{c}' is not permitted!");
+            Console.WriteLine("[Suggestion] Permitted range: letters of the Romanian alphabet ('A'-'Z', 'a'-'z', including Ă, Â, Î, Ș, Ț).");
+            return false;
+        }
+    }
+    return true;
+}
+\end{lstlisting}
+
+% ============================================================================
+% 5. RESULTS AND VERIFICATION
+% ============================================================================
+\section{Results and Verification}
+
+\subsection{Test Case 1: Standard Academic Verification}
+
+\subsubsection{Configuration}
+\begin{itemize}
+    \item \textbf{Secret Key}: \texttt{SECURITATE} ($|K| = 10 \ge 7$)
+    \item \textbf{Input Plaintext}: \texttt{UNIVERSITATEA TEHNICA A MOLDOVEI}
+    \item \textbf{Matrix Size}: $6 \text{ rows} \times 5 \text{ columns} = 30 \text{ cells}$
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Playfair $6 \times 5$ matrix generated from secret key \texttt{SECURITATE}}
+\label{tab:playfair_matrix}
+\begin{tabular}{c|ccccc}
+\toprule
+\textbf{Row / Col} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} \\
+\midrule
+\textbf{0} & S & E & C & U & R \\
+\textbf{1} & I & T & A & Ă & Â \\
+\textbf{2} & B & D & F & G & H \\
+\textbf{3} & Î & K & L & M & N \\
+\textbf{4} & O & P & Q & Ș & Ț \\
+\textbf{5} & V & W & X & Y & Z \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Step-by-Step Digraph Processing}
+The plaintext is preprocessed into 15 digrams. The odd character at the end is automatically padded with \texttt{X}:
+
+\begin{table}[H]
+\centering
+\caption{Detailed digram execution tracking for Test Case 1}
+\label{tab:test1_steps}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Plain Digram} & \textbf{Applied Rule} & \textbf{Cipher Digram} & \textbf{Decrypted Pair} \\
+\midrule
+\texttt{UN} & Rectangle (swap columns) & \texttt{RM} & \texttt{UN} \\
+\texttt{IV} & Same Column (shift down) & \texttt{BS} & \texttt{IV} \\
+\texttt{ER} & Same Row (shift right) & \texttt{CS} & \texttt{ER} \\
+\texttt{SI} & Same Column (shift down) & \texttt{IB} & \texttt{SI} \\
+\texttt{TA} & Same Row (shift right) & \texttt{AĂ} & \texttt{TA} \\
+\texttt{TE} & Same Column (shift down) & \texttt{DT} & \texttt{TE} \\
+\texttt{AT} & Same Row (shift right) & \texttt{ĂA} & \texttt{AT} \\
+\texttt{EH} & Rectangle (swap columns) & \texttt{RD} & \texttt{EH} \\
+\texttt{NI} & Rectangle (swap columns) & \texttt{ÎÂ} & \texttt{NI} \\
+\texttt{CA} & Same Column (shift down) & \texttt{AF} & \texttt{CA} \\
+\texttt{AM} & Rectangle (swap columns) & \texttt{ĂL} & \texttt{AM} \\
+\texttt{OL} & Rectangle (swap columns) & \texttt{QÎ} & \texttt{OL} \\
+\texttt{DO} & Rectangle (swap columns) & \texttt{BP} & \texttt{DO} \\
+\texttt{VE} & Rectangle (swap columns) & \texttt{WS} & \texttt{VE} \\
+\texttt{IX} & Rectangle (swap columns) & \texttt{AV} & \texttt{IX} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\textbf{Ciphertext Obtained}:
+\begin{center}
+\texttt{RMBSCSIBAĂDTĂARDÎÂAFĂLQÎBPWSAV}
+\end{center}
+\textbf{Decrypted Output}: \texttt{UNIVERSITATEATEHNICAAMOLDOVEIX}. By performing manual space reinsertion according to natural language semantics: \texttt{UNIVERSITATEA TEHNICA A MOLDOVEI}.
+
+\subsection{Test Case 2: Double-Letter Separation and Padding}
+To verify the double-letter filler insertion rule specified on page 4 of the laboratory guide:
+\begin{itemize}
+    \item \textbf{Input}: \texttt{FREEDOM}
+    \item \textbf{Key}: \texttt{SECURITATE}
+    \item \textbf{Preprocessing}: The duplicate consecutive letters \texttt{EE} in \texttt{FR EE DO M} are split by inserting \texttt{X}, yielding: \texttt{(FR), (EX), (ED), (OM)}.
+    \item \textbf{Transformation}:
+    \begin{itemize}
+        \item \texttt{(FR)} $\to$ \texttt{[HC]} (Rectangle rule)
+        \item \texttt{(EX)} $\to$ \texttt{[CW]} (Rectangle rule)
+        \item \texttt{(ED)} $\to$ \texttt{[TK]} (Same column rule, shift down)
+        \item \texttt{(OM)} $\to$ \texttt{[ȘÎ]} (Rectangle rule)
+    \end{itemize}
+    \item \textbf{Ciphertext}: \texttt{HCCWTKȘÎ}.
+\end{itemize}
+
+\subsection{Interactive Console Execution Transcripts}
+
+\begin{lstlisting}[caption={Interactive Playfair Encryption Session}]
+--- Operation: Playfair Encryption ---
+Enter the key (at least 7 letters): SECURITATE
+Enter the plaintext to encrypt: UNIVERSITATEA TEHNICA A MOLDOVEI
+
+--- Playfair Matrix 6x5 (Romanian Alphabet without 'J') ---
+    |   0   1   2   3   4 
+----+---------------------
+  0 |   S   E   C   U   R
+  1 |   I   T   A   Ă   Â
+  2 |   B   D   F   G   H
+  3 |   Î   K   L   M   N
+  4 |   O   P   Q   Ș   Ț
+  5 |   V   W   X   Y   Z
+--------------------------
+
+--- Step-by-Step Encryption Process ---
+  (UN) -> [RM] : Rectangle (swap columns)
+  (IV) -> [BS] : Same column (shift down)
+  (ER) -> [CS] : Same row (shift right)
+  (SI) -> [IB] : Same column (shift down)
+  (TA) -> [AĂ] : Same row (shift right)
+  (TE) -> [DT] : Same column (shift down)
+  (AT) -> [ĂA] : Same row (shift right)
+  (EH) -> [RD] : Rectangle (swap columns)
+  (NI) -> [ÎÂ] : Rectangle (swap columns)
+  (CA) -> [AF] : Same column (shift down)
+  (AM) -> [ĂL] : Rectangle (swap columns)
+  (OL) -> [QÎ] : Rectangle (swap columns)
+  (DO) -> [BP] : Rectangle (swap columns)
+  (VE) -> [WS] : Rectangle (swap columns)
+  (IX) -> [AV] : Rectangle (swap columns)
+
+=======================================================
+Ciphertext obtained: RMBSCSIBAĂDTĂARDÎÂAFĂLQÎBPWSAV
+=======================================================
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Interactive Playfair Decryption Session}]
+--- Operation: Playfair Decryption ---
+Enter the key (at least 7 letters): SECURITATE
+Enter the ciphertext to decrypt: RMBSCSIBAĂDTĂARDÎÂAFĂLQÎBPWSAV
+
+--- Playfair Matrix 6x5 (Romanian Alphabet without 'J') ---
+    |   0   1   2   3   4 
+----+---------------------
+  0 |   S   E   C   U   R
+  1 |   I   T   A   Ă   Â
+  2 |   B   D   F   G   H
+  3 |   Î   K   L   M   N
+  4 |   O   P   Q   Ș   Ț
+  5 |   V   W   X   Y   Z
+--------------------------
+
+--- Step-by-Step Decryption Process ---
+  [RM] -> (UN) : Rectangle (swap columns)
+  [BS] -> (IV) : Same column (shift up)
+  [CS] -> (ER) : Same row (shift left)
+  [IB] -> (SI) : Same column (shift up)
+  [AĂ] -> (TA) : Same row (shift left)
+  [DT] -> (TE) : Same column (shift up)
+  [ĂA] -> (AT) : Same row (shift left)
+  [RD] -> (EH) : Rectangle (swap columns)
+  [ÎÂ] -> (NI) : Rectangle (swap columns)
+  [AF] -> (CA) : Same column (shift up)
+  [ĂL] -> (AM) : Rectangle (swap columns)
+  [QÎ] -> (OL) : Rectangle (swap columns)
+  [BP] -> (DO) : Rectangle (swap columns)
+  [WS] -> (VE) : Rectangle (swap columns)
+  [AV] -> (IX) : Rectangle (swap columns)
+
+=======================================================
+Decrypted text: UNIVERSITATEATEHNICAAMOLDOVEIX
+[Note] The final step of adding spaces according to message semantics is performed manually.
+=======================================================
+\end{lstlisting}
+
+\subsection{Input Validation and Error Handling Tests}
+The implementation validates user inputs according to assignment criteria:
+
+\begin{lstlisting}[caption={Input Validation Demonstration in Console}]
+Enter the key (at least 7 letters): SHORT
+[Error] Key length must be at least 7 characters (you entered 5).
+Enter the key (at least 7 letters): KEY123!
+[Error] Key contains invalid character '1'.
+[Suggestion] Permitted range: letters of the Romanian alphabet ('A'-'Z', 'a'-'z', including Ă, Â, Î, Ș, Ț).
+Enter the key (at least 7 letters): SECURITATE
+Enter the plaintext to encrypt: INVALID#TEXT123
+[Error] Character '#' is not permitted!
+[Suggestion] Permitted range: letters of the Romanian alphabet ('A'-'Z', 'a'-'z', including Ă, Â, Î, Ș, Ț).
+Enter the plaintext to encrypt: SECURITATE
+\end{lstlisting}
+
+% ============================================================================
+% 6. CRYPTANALYTIC EVALUATION
+% ============================================================================
+\section{Cryptanalytic Evaluation}
+
+\subsection{Key Space and Permutation Cardinality}
+Unlike monoalphabetic substitution where the key space is 29 non-trivial shift keys (or $3.8 \times 10^{11}$ in the keyed Caesar cipher from Laboratory 1), the Playfair cipher forms its $6 \times 5$ matrix through keyword permutation over 30 unique alphabet symbols.
+
+The total theoretical number of arrangements of the 30 characters in a $6 \times 5$ matrix is:
+\begin{equation}
+    30! \approx 2.65 \times 10^{32}
+\end{equation}
+However, due to cyclic shifts in rows and columns which yield equivalent cryptographic encipherments, the effective key space is reduced by a factor of $6 \times 5 = 30$, yielding:
+\begin{equation}
+    |\mathcal{K}_{\text{effective}}| = \frac{30!}{30} = 29! \approx 8.84 \times 10^{30}
+\end{equation}
+This renders manual and naive brute-force search impossible.
+
+\subsection{Security Comparison with Laboratory 1 and 2}
+\begin{itemize}
+    \item \textbf{Single-Letter Frequency Resistance}: In Laboratory 1 and 2, monoalphabetic substitution maintained invariant character frequencies, allowing trivial recovery via single-letter frequency analysis. The Playfair cipher enciphers digraphs, meaning a character is substituted with different letters depending on its neighbor in the pair.
+    \item \textbf{Digram Frequency Vulnerability}: Because the mapping of digraphs to digraphs is deterministic and static throughout a given message, large volumes of ciphertext will eventually reflect the digram distribution of the Romanian language (e.g., high frequencies of pairs like \texttt{DE}, \texttt{IN}, \texttt{RE}, \texttt{TE}).
+    \item \textbf{Symmetry of Rectangles}: If digraph $(A, B)$ encrypts to $(C, D)$ via the rectangle rule, then $(B, A)$ encrypts to $(D, C)$. This structural symmetry assists cryptanalysts in matching probable words (\textit{crib dragging}).
+\end{itemize}
+
+% ============================================================================
+% 7. CONCLUSIONS
+% ============================================================================
+\section{Conclusions}
+
+In this laboratory work, the \textbf{Playfair cipher} was analyzed, redesigned, implemented, and verified in C\# (.NET 10.0) specifically adapted for natural Romanian language text processing.
+
+The key achievements of this laboratory include:
+\begin{enumerate}
+    \item \textbf{Clean Architecture Refactoring}: The codebase was separated into distinct classes based on the Single Responsibility Principle:
+    \begin{itemize}
+        \item \texttt{Digram}: lightweight immutable domain model for letter pairs.
+        \item \texttt{PlayfairMatrix}: independent component handling grid structure, deduplicated key insertion, alphabet sequencing, and $O(1)$ coordinate resolution.
+        \item \texttt{TextPreprocessor}: dedicated module for character sanitization, Romanian $J \mapsto I$ normalization, digram partitioning, double-letter separation with filler characters (\texttt{X}/\texttt{Z}), and odd-length padding.
+        \item \texttt{PlayfairCipher}: cryptographic transformation engine implementing the 3 geometric rules.
+        \item \texttt{Logger}: input validation layer enforcing $|K| \ge 7$ and emitting actionable range suggestions upon error.
+    \end{itemize}
+    \item \textbf{Romanian Language Adaptation}: Accurately solved the alphabet cardinality constraint by mapping \texttt{J} to \texttt{I}, producing an optimal 30-letter set fitting a $6 \times 5$ matrix while seamlessly supporting Romanian diacritics (\texttt{Ă, Â, Î, Ș, Ț}).
+    \item \textbf{Bidirectional Verification}: Confirmed mathematical invertibility where every encrypted digraph reconstructs the original plaintext pairs with 100\% fidelity across multiple test cases.
+\end{enumerate}
+
+% ============================================================================
+% 8. GITHUB REPOSITORY
+% ============================================================================
+\section{GitHub Repository}
+
+The complete source code, project configuration, and documentation for this laboratory work are version-controlled and hosted on GitHub.
+
+\begin{itemize}
+    \item \textbf{Repository URL}: \url{https://github.com/PavlovIulian/CryptographyAndSecurity}
+    \item \textbf{Project}: Cryptography and Security -- Laboratory Work 3
+    \item \textbf{Author}: Iulian Pavlov (FAF-241)
+\end{itemize}
+
+\end{document}
