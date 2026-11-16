@@ -3,10 +3,7 @@ namespace Lab3;
 using System.Collections.Generic;
 using System.Text;
 
-/// <summary>
-/// Core Playfair cryptographic engine implementing digraph substitution rules
-/// (Rectangle rule, Same Row rule, Same Column rule) for encryption and decryption.
-/// </summary>
+
 public class PlayfairCipher
 {
     public PlayfairMatrix Matrix { get; }
@@ -21,9 +18,6 @@ public class PlayfairCipher
     {
     }
 
-    /// <summary>
-    /// Encrypts a single digram according to the Playfair rules.
-    /// </summary>
     public Digram EncryptDigram(Digram input, out string ruleApplied)
     {
         var (r1, c1) = Matrix.GetPosition(input.First);
@@ -89,9 +83,7 @@ public class PlayfairCipher
         }
     }
 
-    /// <summary>
-    /// Encrypts plaintext and returns the ciphertext along with detailed step descriptions.
-    /// </summary>
+
     public string Encrypt(string plaintext, out List<string> steps)
     {
         var digrams = TextPreprocessor.PreparePlaintext(plaintext);
@@ -108,9 +100,7 @@ public class PlayfairCipher
         return sb.ToString();
     }
 
-    /// <summary>
-    /// Decrypts ciphertext and returns the raw plaintext along with detailed step descriptions.
-    /// </summary>
+
     public string Decrypt(string ciphertext, out List<string> steps)
     {
         var digrams = TextPreprocessor.PrepareCiphertext(ciphertext);

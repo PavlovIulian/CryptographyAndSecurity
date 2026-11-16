@@ -3,9 +3,6 @@ namespace Lab3;
 using System;
 using System.Linq;
 
-/// <summary>
-/// Handles console input reading, validation, and error messaging in English.
-/// </summary>
 public static class Logger
 {
     public static bool IsLetterInAlphabet(char c, char[] alphabet)

@@ -8,3 +8,9 @@ obj/
 *.out
 *.toc
 *.synctex.gz
+
+# Local binary utilities
+tectonic
+*.xdv
+*.fdb_latexmk
+*.fls

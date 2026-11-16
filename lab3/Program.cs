@@ -16,10 +16,6 @@ public static class Program
 
         while (true)
         {
-            Console.WriteLine("\n=======================================================");
-            Console.WriteLine("   Laboratory Nr. 3: The Playfair Cipher (Romanian)    ");
-            Console.WriteLine("   Student: Iulian Pavlov | Group: FAF-241             ");
-            Console.WriteLine("=======================================================");
             Console.WriteLine("1. Encrypt text");
             Console.WriteLine("2. Decrypt text");
             Console.WriteLine("3. Run automated verification tests");
@@ -99,7 +95,7 @@ public static class Program
 
         // Test 1: Standard university test case
         Console.WriteLine("\n[TEST 1] Standard Romanian Encryption & Decryption");
-        string key1 = "SECURITATE"; // length 10 >= 7
+        string key1 = "SECURITATE";
         string plain1 = "UNIVERSITATEA TEHNICA A MOLDOVEI";
 
         var cipher1 = new PlayfairCipher(key1, Alphabet.RomanianPlayfairAlphabet);
@@ -120,7 +116,7 @@ public static class Program
 
         // Test 2: Double-letter filler and trailing padding test
         Console.WriteLine("\n[TEST 2] Double-Letter Separation and Padding Verification");
-        string key2 = "CRIPTOGRAFIE"; // length 12 >= 7
+        string key2 = "CRIPTOGRAFIE";
         string plain2 = "ACCELERARE CORECTA";
 
         var cipher2 = new PlayfairCipher(key2, Alphabet.RomanianPlayfairAlphabet);

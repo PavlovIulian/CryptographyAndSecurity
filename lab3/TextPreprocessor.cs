@@ -4,19 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-/// <summary>
-/// Handles text preprocessing for the Playfair cipher:
-/// normalizes characters (J -> I), removes whitespace, partitions text into digrams,
-/// injects filler characters for identical letters, and applies padding.
-/// </summary>
 public static class TextPreprocessor
 {
     public const char DefaultFiller = 'X';
     public const char SecondaryFiller = 'Z';
 
-    /// <summary>
-    /// Strips whitespace, converts to uppercase, and maps 'J' to 'I'.
-    /// </summary>
     public static string CleanAndNormalize(string text)
     {
         var sb = new StringBuilder();
@@ -29,11 +21,6 @@ public static class TextPreprocessor
         return sb.ToString();
     }
 
-    /// <summary>
-    /// Prepares plaintext for Playfair encryption by grouping into digrams,
-    /// inserting filler characters between identical consecutive letters,
-    /// and padding the final digram if the length is odd.
-    /// </summary>
     public static List<Digram> PreparePlaintext(string text)
     {
         string raw = CleanAndNormalize(text);
@@ -46,7 +33,7 @@ public static class TextPreprocessor
 
             if (i == raw.Length - 1)
             {
-                // Odd trailing letter -> append padding
+                // Odd trailing letter -> append x
                 char pad = (first == DefaultFiller) ? SecondaryFiller : DefaultFiller;
                 digrams.Add(new Digram(first, pad));
                 i++;
@@ -73,9 +60,7 @@ public static class TextPreprocessor
         return digrams;
     }
 
-    /// <summary>
-    /// Prepares ciphertext for Playfair decryption by grouping into digrams.
-    /// </summary>
+
     public static List<Digram> PrepareCiphertext(string text)
     {
         string raw = CleanAndNormalize(text);
