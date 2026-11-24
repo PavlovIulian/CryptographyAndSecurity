@@ -4,19 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-/// <summary>
-/// Complete implementation of the Data Encryption Standard (DES) algorithm according to FIPS PUB 46-3.
-/// Includes the full key schedule generation, 16 Feistel rounds, and transparent round tracing.
-/// </summary>
+
 public sealed class DesCipher
 {
     private readonly BitBlock[] _roundKeys; // 16 subkeys of 48 bits each (K1 to K16)
 
     public IReadOnlyList<BitBlock> RoundKeys => _roundKeys;
 
-    /// <summary>
-    /// Initializes the DES cipher engine by deriving 16 48-bit subkeys from a 64-bit master key.
-    /// </summary>
     public DesCipher(BitBlock masterKey64)
     {
         ArgumentNullException.ThrowIfNull(masterKey64);
@@ -26,9 +20,6 @@ public sealed class DesCipher
         _roundKeys = GenerateKeySchedule(masterKey64);
     }
 
-    /// <summary>
-    /// Derives the 16 48-bit subkeys Kn using PC-1, round shifts, and PC-2.
-    /// </summary>
     public static BitBlock[] GenerateKeySchedule(BitBlock masterKey64)
     {
         // 1. PC-1: 64 bits -> 56 bits (drops 8 parity bits: 8, 16, 24, 32, 40, 48, 56, 64)
@@ -56,10 +47,6 @@ public sealed class DesCipher
         return subkeys;
     }
 
-    /// <summary>
-    /// Evaluates the DES Feistel round function f(R_{n-1}, Kn).
-    /// Steps: Expansion E (32->48) -> XOR with Kn -> 8 S-Boxes (48->32) -> P-box (32->32).
-    /// </summary>
     public static (BitBlock FeistelOutput, BitBlock SboxOutput, BitBlock ExpandedR, BitBlock XorSubkey) 
         ComputeFeistelFunction(BitBlock rPrev, BitBlock subkey48)
     {
@@ -148,9 +135,6 @@ public sealed class DesCipher
         Console.WriteLine($"=======================================================\n");
     }
 
-    /// <summary>
-    /// Encrypts a 64-bit plaintext block using full 16-round DES.
-    /// </summary>
     public BitBlock EncryptBlock(BitBlock plaintext64, out List<string> roundLogs)
     {
         if (plaintext64.Length != 64)
