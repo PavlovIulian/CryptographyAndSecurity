@@ -1,0 +1,493 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{newunicodechar}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+
+% Adjust header height for fancyhdr
+\setlength{\headheight}{15pt}
+\addtolength{\topmargin}{-3pt}
+
+% Romanian Unicode support for standard pdflatex
+\newunicodechar{Ă}{\v{A}}
+\newunicodechar{ă}{\v{a}}
+\newunicodechar{Â}{\^{A}}
+\newunicodechar{â}{\^{a}}
+\newunicodechar{Î}{\^{I}}
+\newunicodechar{î}{\^{i}}
+\newunicodechar{Ș}{\c{S}}
+\newunicodechar{ș}{\c{s}}
+\newunicodechar{Ț}{\c{T}}
+\newunicodechar{ț}{\c{t}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue
+}
+
+% Code listing configuration matching lab style
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codegreen}{rgb}{0.13,0.55,0.13}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    frame=single, 
+    rulecolor=\color{gray!40},
+    breaklines=true, 
+    columns=fullflexible,
+    keepspaces=true, 
+    showstringspaces=false, 
+    upquote=true,
+    extendedchars=true,
+    literate=
+        {Ă}{{\v{A}}}1
+        {ă}{{\v{a}}}1
+        {Â}{{\^{A}}}1
+        {â}{{\^{a}}}1
+        {Î}{{\^{I}}}1
+        {î}{{\^{i}}}1
+        {Ș}{{\c{S}}}1
+        {ș}{{\c{s}}}1
+        {Ț}{{\c{T}}}1
+        {ț}{{\c{t}}}1
+}
+
+\lstdefinestyle{csharpstyle}{
+    language={[Sharp]C},
+    backgroundcolor=\color{codebg},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{gray!40},
+    upquote=true,
+    extendedchars=true,
+    literate=
+        {Ă}{{\v{A}}}1
+        {ă}{{\v{a}}}1
+        {Â}{{\^{A}}}1
+        {â}{{\^{a}}}1
+        {Î}{{\^{I}}}1
+        {î}{{\^{i}}}1
+        {Ș}{{\c{S}}}1
+        {ș}{{\c{s}}}1
+        {Ț}{{\c{T}}}1
+        {ț}{{\c{t}}}1
+}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Cryptography and Security -- Lab 5}
+\rhead{Iulian Pavlov, FAF-241}
+\cfoot{\thepage}
+
+\lstdefinestyle{wolfram}{
+    language=Mathematica,
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{gray!40},
+    upquote=true,
+    morekeywords={PowerMod,RandomPrime,RandomInteger,PrimeQ,GCD,Mod,IntegerDigits,FromDigits,ToCharacterCode,FromCharacterCode,IntegerString,Length,Take,StringRiffle,If,While,Print}
+}
+\lstdefinestyle{number}{
+    basicstyle=\ttfamily\scriptsize,
+    backgroundcolor=\color{white},
+    frame=leftline,
+    rulecolor=\color{blue!50},
+    xleftmargin=1em,
+    breaklines=true,
+    columns=fixed
+}
+\newcommand{\bignum}[2][]{\lstinputlisting[style=number,title={#1}]{out/#2.txt}}
+
+\begin{document}
+
+% ============================================================================
+% 1. TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+    \includegraphics[width=0.3\textwidth]{logo.png} \\[0.2cm]
+
+    \textbf{MINISTRY OF EDUCATION, CULTURE AND RESEARCH \\ OF THE REPUBLIC OF MOLDOVA} \\[0.3cm]
+
+    \textbf{Technical University of Moldova \\ Faculty of Computers, Informatics and Microelectronics \\ Department of Software and Automation Engineering} \\[2cm]
+
+    \textbf{Iulian Pavlov, FAF-241}\\[0.5cm]
+
+    \Huge \textbf{Report} \\[0.5cm]
+
+    \large Laboratory work nr. 5 \\[0.5cm]
+
+    \textbf{Public-Key Cryptography: \\ RSA, ElGamal and the Diffie-Hellman Key Exchange} \\[2.8cm]
+
+    \begin{flushright}
+        \textit{Checked by:} \\
+        \textbf{Zaica Maia}, \textit{University Assistant} \\
+        Department of Software and Automation Engineering, \\
+        FCIM Faculty, UTM
+    \end{flushright}
+    \vfill
+
+    Chișinău -- 2026
+\end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% 2. OBJECTIVES
+% ============================================================================
+\section{Objectives}
+\begin{enumerate}
+    \item Study the theoretical foundations of public-key (asymmetric) cryptography: one-way trapdoor functions, the integer factorisation problem and the discrete logarithm problem.
+    \item Using the Wolfram Language (\texttt{wolframalpha.com} / Wolfram Mathematica), generate the keys and perform encryption and decryption of the message
+    \begin{equation*}
+        m = \texttt{"Pavlov Iulian"}
+    \end{equation*}
+    with the \textbf{RSA} algorithm, where the modulus $n$ has at least \textbf{2048 bits} (Task 2.1).
+    \item Generate the keys and perform encryption and decryption of the same message with the \textbf{ElGamal} algorithm, using the 2048-bit prime $p$ and the generator $g = 2$ given in the assignment (Task 2.2).
+    \item Perform the \textbf{Diffie-Hellman} key exchange between Alice and Bob over the same group $(p, g)$, with randomly chosen secrets $a$ and $b$, and derive a \textbf{256-bit key} for the AES algorithm (Task 3).
+    \item Comment in detail every step of each algorithm.
+\end{enumerate}
+
+% ============================================================================
+% 3. THEORY
+% ============================================================================
+\section{Theoretical Background}
+
+\subsection{Symmetric vs. Asymmetric Cryptography}
+In the symmetric ciphers studied in the previous laboratory works (Caesar, Playfair, DES) both parties share the same secret key $K$, so the key itself must first be transported over a secure channel. In 1976 Diffie and Hellman \cite{dh} proposed \textbf{public-key cryptography}: every user owns a key pair $(K_{pub}, K_{priv})$. The public key can be published freely; only the owner of the private key can invert the operation performed with the public one.
+
+The construction relies on \textbf{one-way trapdoor functions}: functions $f$ that are easy to evaluate, computationally infeasible to invert, except for whoever knows a secret piece of information (the trapdoor).
+
+\subsection{Number-Theoretic Tools}
+\begin{itemize}
+    \item \textbf{Modular arithmetic:} $a \equiv b \pmod n \iff n \mid (a-b)$. Wolfram: \texttt{Mod[a, n]}.
+    \item \textbf{Fast modular exponentiation} (square-and-multiply) computes $a^b \bmod n$ in $O(\log b)$ multiplications. Wolfram: \texttt{PowerMod[a, b, n]}.
+    \item \textbf{Euler's totient} $\varphi(n)$ counts integers in $[1,n]$ coprime to $n$; for $n = pq$ with $p, q$ distinct primes, $\varphi(n) = (p-1)(q-1)$.
+    \item \textbf{Euler's theorem:} if $\gcd(a, n) = 1$ then $a^{\varphi(n)} \equiv 1 \pmod n$. Fermat's little theorem is the case $n = p$ prime: $a^{p-1} \equiv 1 \pmod p$.
+    \item \textbf{Modular inverse:} $a^{-1} \bmod n$ exists iff $\gcd(a, n) = 1$ and is found with the extended Euclidean algorithm. Wolfram: \texttt{PowerMod[a, -1, n]}.
+\end{itemize}
+
+\subsection{Hard Problems}
+\begin{itemize}
+    \item \textbf{Integer factorisation (IFP):} given $n = pq$, find $p$ and $q$. The best known classical algorithm (General Number Field Sieve) is sub-exponential; a 2048-bit modulus is considered secure until at least 2030 \cite{nist57}. RSA is based on this problem.
+    \item \textbf{Discrete logarithm (DLP):} given a prime $p$, a generator $g$ and $y = g^x \bmod p$, find $x$. ElGamal and Diffie-Hellman are based on this problem (more precisely on the Computational / Decisional Diffie-Hellman assumptions).
+\end{itemize}
+
+\subsection{The RSA Algorithm}
+RSA (Rivest, Shamir, Adleman, 1977 \cite{rsa}):
+\begin{enumerate}
+    \item \textbf{Key generation:} choose two large random primes $p \ne q$; compute $n = pq$ and $\varphi(n) = (p-1)(q-1)$; choose $e$ with $1 < e < \varphi(n)$, $\gcd(e, \varphi(n)) = 1$; compute $d = e^{-1} \bmod \varphi(n)$. Public key: $(e, n)$; private key: $d$ (and $p, q, \varphi(n)$ which are destroyed or kept secret).
+    \item \textbf{Encryption} of $0 \le m < n$: $c = m^e \bmod n$.
+    \item \textbf{Decryption:} $m = c^d \bmod n$.
+\end{enumerate}
+\textbf{Correctness:} $ed = 1 + t\varphi(n)$, so $c^d = m^{ed} = m \cdot \left(m^{\varphi(n)}\right)^t \equiv m \pmod n$ by Euler's theorem (the case $\gcd(m, n) \ne 1$ follows from the Chinese Remainder Theorem).
+
+\subsection{The ElGamal Encryption Scheme}
+ElGamal (1985 \cite{elgamal}) works in the multiplicative group $\mathbb{Z}_p^*$ with generator $g$:
+\begin{enumerate}
+    \item \textbf{Key generation:} choose the private key $x$ at random, $1 < x < p-1$; the public key is $(p, g, y)$, $y = g^x \bmod p$.
+    \item \textbf{Encryption} of $m < p$: choose a fresh random ephemeral key $k$, $1 < k < p-1$; compute
+    $c_1 = g^k \bmod p$, \; $c_2 = m \cdot y^k \bmod p$. The ciphertext is the pair $(c_1, c_2)$ -- twice the size of $m$.
+    \item \textbf{Decryption:} $s = c_1^x \bmod p$; \; $m = c_2 \cdot s^{-1} \bmod p = c_2 \cdot c_1^{\,p-1-x} \bmod p$.
+\end{enumerate}
+\textbf{Correctness:} $c_1^x = g^{kx} = y^k$, therefore $c_2 \cdot (c_1^x)^{-1} = m \cdot y^k \cdot y^{-k} = m$. The exponent $p - 1 - x$ is used because $c_1^{p-1} \equiv 1$, so $c_1^{p-1-x} \equiv c_1^{-x}$.
+
+\subsection{The Diffie-Hellman Key Exchange}
+Alice and Bob agree publicly on $(p, g)$.
+\begin{enumerate}
+    \item Alice picks a secret $a$, $1 < a < p-1$, and sends $A = g^a \bmod p$.
+    \item Bob picks a secret $b$, $1 < b < p-1$, and sends $B = g^b \bmod p$.
+    \item Alice computes $K = B^a \bmod p$; Bob computes $K = A^b \bmod p$. Both equal $g^{ab} \bmod p$.
+\end{enumerate}
+An eavesdropper sees $p, g, A, B$ but computing $g^{ab}$ from them is the Diffie-Hellman problem, believed as hard as the DLP. The shared value $K$ (2048 bits) is then reduced to a key of the needed length -- here 256 bits for AES-256.
+
+\subsection{The Group Parameters Given in the Assignment}
+The prime $p$ given for Tasks 2.2 and 3 is the \textbf{2048-bit MODP Group 14} prime of RFC 3526 \cite{rfc3526}:
+\begin{equation*}
+    p = 2^{2048} - 2^{1984} - 1 + 2^{64}\left(\lfloor 2^{1918}\pi \rfloor + 124476\right).
+\end{equation*}
+It is a \textbf{safe prime}: $q = (p-1)/2$ is also prime (verified with \texttt{PrimeQ}). Consequently the only subgroups of $\mathbb{Z}_p^*$ have orders $1, 2, q, 2q$, which rules out the Pohlig-Hellman attack; $g = 2$ generates the subgroup of prime order $q$.
+
+% ============================================================================
+% 4. ENVIRONMENT
+% ============================================================================
+\section{Working Environment}
+All computations are written in the \textbf{Wolfram Language} in the script \texttt{lab5.wl} (it runs unchanged in Wolfram Mathematica, in the free Wolfram Cloud notebook, or with \texttt{wolframscript -file lab5.wl}). Individual one-line commands such as \texttt{PowerMod[...]} can also be pasted into \texttt{wolframalpha.com}.
+
+The secret values (the RSA primes, the ElGamal keys and the Diffie-Hellman secrets) were drawn once from a cryptographically secure generator and fixed, so that the script reproduces exactly the numbers in this report (\texttt{useReportValues = True}). Setting \texttt{useReportValues = False} makes the script draw new values with \texttt{RandomPrime} and \texttt{RandomInteger}. Every number was independently recomputed and checked by the Python script \texttt{generate.py} (exact integer arithmetic, Miller-Rabin primality test with 64 rounds).
+
+Wolfram functions used:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Function} & \textbf{Purpose} \\
+\midrule
+\texttt{RandomPrime[\{imin, imax\}]} & random prime in an interval (RSA $p$, $q$) \\
+\texttt{RandomInteger[\{imin, imax\}]} & random secret exponent ($x$, $k$, $a$, $b$) \\
+\texttt{PrimeQ[n]} & primality test \\
+\texttt{GCD[a, b]} & greatest common divisor \\
+\texttt{PowerMod[a, b, n]} & $a^b \bmod n$; with $b = -1$ the modular inverse \\
+\texttt{Mod[a, n]} & remainder of $a$ divided by $n$ \\
+\texttt{IntegerDigits[n, b]} & digits of $n$ in base $b$ (bit length, decoding) \\
+\texttt{FromDigits[list, b]} & inverse of \texttt{IntegerDigits} \\
+\texttt{ToCharacterCode / FromCharacterCode} & text $\leftrightarrow$ ASCII codes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+% 5. MESSAGE ENCODING
+% ============================================================================
+\section{Encoding the Message}
+As required, the message is converted to a number through the hexadecimal representation of its ASCII characters:
+
+\begin{table}[H]
+\centering
+\caption{ASCII encoding of $m$ = \texttt{"Pavlov Iulian"}}
+\begin{tabular}{c|ccccccccccccc}
+\toprule
+char & P & a & v & l & o & v & \textvisiblespace & I & u & l & i & a & n \\
+dec & 80 & 97 & 118 & 108 & 111 & 118 & 32 & 73 & 117 & 108 & 105 & 97 & 110 \\
+hex & 50 & 61 & 76 & 6C & 6F & 76 & 20 & 49 & 75 & 6C & 69 & 61 & 6E \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Concatenating the hex bytes gives \texttt{0x5061766C6F762049756C69616E}, which converted to decimal (as on \texttt{rapidtables.com}) is the number that will be encrypted:
+\begin{lstlisting}[style=wolfram]
+codes = ToCharacterCode["Pavlov Iulian"]   (* {80,97,118,108,111,118,32,73,117,108,105,97,110} *)
+m = FromDigits[codes, 256]                  (* = FromDigits["5061766C6F762049756C69616E", 16] *)
+\end{lstlisting}
+\bignum[$m$ (decimal, 103 bits)]{m_dec}
+
+% ============================================================================
+% 6. RSA
+% ============================================================================
+\section{Task 2.1: RSA Encryption and Decryption}
+
+\subsection{Step 1: Generating the Primes $p$ and $q$}
+For $n$ to have \textbf{exactly 2048 bits}, each prime is taken with 1024 bits and the two most significant bits set, i.e. $p, q \in [2^{1023} + 2^{1022}, 2^{1024}-1]$; then $n = pq \ge 2^{2046} \cdot \frac{9}{4} > 2^{2047}$.
+\begin{lstlisting}[style=wolfram]
+p = RandomPrime[{2^1023 + 2^1022, 2^1024 - 1}];
+q = RandomPrime[{2^1023 + 2^1022, 2^1024 - 1}];
+{PrimeQ[p], PrimeQ[q]}       (* {True, True} *)
+\end{lstlisting}
+\bignum[$p$ (1024 bits)]{rsa_p}
+\bignum[$q$ (1024 bits)]{rsa_q}
+
+\subsection{Step 2: Modulus $n$ and Euler's Totient $\varphi(n)$}
+\begin{lstlisting}[style=wolfram]
+n = p q;
+Length[IntegerDigits[n, 2]]  (* 2048 -> n has 2048 bits *)
+phi = (p - 1) (q - 1);
+\end{lstlisting}
+\bignum[$n = p \cdot q$ (2048 bits, public)]{rsa_n}
+\bignum[$\varphi(n) = (p-1)(q-1)$ (secret)]{rsa_phi}
+
+\subsection{Step 3: Public Exponent $e$}
+The standard value $e = 65537 = 2^{16}+1$ is used: it is prime, has only two set bits (fast encryption: 16 squarings and 1 multiplication), and is large enough to avoid small-exponent attacks. The condition $\gcd(e, \varphi(n)) = 1$ must hold for $d$ to exist:
+\begin{lstlisting}[style=wolfram]
+e = 65537;
+GCD[e, phi]                  (* 1 *)
+\end{lstlisting}
+
+\subsection{Step 4: Private Exponent $d$}
+$d$ is the inverse of $e$ modulo $\varphi(n)$ (extended Euclidean algorithm):
+\begin{lstlisting}[style=wolfram]
+d = PowerMod[e, -1, phi];
+Mod[e d, phi]                (* 1 -> e*d = 1 (mod phi) *)
+\end{lstlisting}
+\bignum[$d = e^{-1} \bmod \varphi(n)$ (private key)]{rsa_d}
+\noindent The public key is $(e, n) = (65537, n)$ and the private key is $(d, n)$.
+
+\subsection{Step 5: Encryption}
+The condition $m < n$ holds trivially (103 bits $<$ 2048 bits), so the message fits in one block:
+\begin{lstlisting}[style=wolfram]
+c = PowerMod[m, e, n];
+\end{lstlisting}
+\bignum[$c = m^e \bmod n$ (ciphertext)]{rsa_c}
+
+\subsection{Step 6: Decryption}
+\begin{lstlisting}[style=wolfram]
+mRSA = PowerMod[c, d, n];
+FromCharacterCode[IntegerDigits[mRSA, 256]]  (* "Pavlov Iulian" *)
+\end{lstlisting}
+\bignum[$c^d \bmod n$]{rsa_m}
+The decrypted value equals $m$; converting it back to hex (\texttt{5061766C6F762049756C69616E}) and then to ASCII gives \texttt{"Pavlov Iulian"}.
+
+% ============================================================================
+% 7. ELGAMAL
+% ============================================================================
+\section{Task 2.2: ElGamal Encryption and Decryption}
+
+\subsection{Step 1: Public Parameters}
+\begin{lstlisting}[style=wolfram]
+p = 3231700607131100730015351347782516336248805713348907517458843413926...
+g = 2;
+{PrimeQ[p], PrimeQ[(p - 1)/2], Length[IntegerDigits[p, 2]]}   (* {True, True, 2048} *)
+\end{lstlisting}
+
+\subsection{Step 2: Key Generation}
+The private key $x$ is drawn uniformly from $[2, p-2]$ and the public key is $y = g^x \bmod p$:
+\begin{lstlisting}[style=wolfram]
+x = RandomInteger[{2, p - 2}];
+y = PowerMod[g, x, p];
+\end{lstlisting}
+\bignum[$x$ (private key)]{elg_x}
+\bignum[$y = g^x \bmod p$ (public key)]{elg_y}
+
+\subsection{Step 3: Encryption}
+The sender chooses a fresh ephemeral key $k \in [2, p-2]$, used for this message only, and computes the two parts of the ciphertext. $c_1$ ``announces'' $k$ in hidden form; $c_2$ masks $m$ with $y^k$, a value that only the owner of $x$ can recompute:
+\begin{lstlisting}[style=wolfram]
+k  = RandomInteger[{2, p - 2}];
+c1 = PowerMod[g, k, p];
+c2 = Mod[m PowerMod[y, k, p], p];
+\end{lstlisting}
+\bignum[$k$ (ephemeral secret)]{elg_k}
+\bignum[$y^k \bmod p$ (mask)]{elg_s}
+\bignum[$c_1 = g^k \bmod p$]{elg_c1}
+\bignum[$c_2 = m \cdot y^k \bmod p$]{elg_c2}
+
+\subsection{Step 4: Decryption}
+The receiver recomputes the mask $c_1^x = g^{kx} = y^k$ and removes it by multiplying with its inverse $c_1^{p-1-x}$:
+\begin{lstlisting}[style=wolfram]
+mElG = Mod[c2 PowerMod[c1, p - 1 - x, p], p];
+FromCharacterCode[IntegerDigits[mElG, 256]]  (* "Pavlov Iulian" *)
+\end{lstlisting}
+\bignum[$c_2 \cdot c_1^{\,p-1-x} \bmod p$]{elg_m}
+The result equals $m$, i.e. \texttt{"Pavlov Iulian"}.
+
+% ============================================================================
+% 8. DIFFIE-HELLMAN
+% ============================================================================
+\section{Task 3: Diffie-Hellman Key Exchange for AES-256}
+
+\subsection{Step 1: Secrets of Alice and Bob}
+Following the requirements of the algorithm, $a$ and $b$ are chosen \textbf{uniformly at random} in $[2, p-2]$ (values $1$ and $p-1$ are excluded since $g^1$ and $g^{p-1} = 1$ would reveal them). Each party keeps its number secret.
+\begin{lstlisting}[style=wolfram]
+a = RandomInteger[{2, p - 2}];   (* Alice *)
+b = RandomInteger[{2, p - 2}];   (* Bob   *)
+\end{lstlisting}
+\bignum[$a$ (Alice's secret)]{dh_a}
+\bignum[$b$ (Bob's secret)]{dh_b}
+
+\subsection{Step 2: Public Values Exchanged over the Open Channel}
+\begin{lstlisting}[style=wolfram]
+A = PowerMod[g, a, p];   (* Alice -> Bob *)
+B = PowerMod[g, b, p];   (* Bob -> Alice *)
+\end{lstlisting}
+\bignum[$A = g^a \bmod p$]{dh_pubA}
+\bignum[$B = g^b \bmod p$]{dh_pubB}
+
+\subsection{Step 3: Computing the Common Secret}
+\begin{lstlisting}[style=wolfram]
+KA = PowerMod[B, a, p];  (* computed by Alice *)
+KB = PowerMod[A, b, p];  (* computed by Bob   *)
+KA == KB                 (* True *)
+\end{lstlisting}
+\bignum[$K_{Alice} = B^a \bmod p$]{dh_KA}
+\bignum[$K_{Bob} = A^b \bmod p$]{dh_KB}
+Both values are identical: $K = g^{ab} \bmod p$.
+
+\subsection{Step 4: Deriving the 256-bit AES Key}
+AES-256 needs exactly 256 bits, while $K$ has 2048 bits. The key is taken as the \textbf{first (most significant) 256 bits} of the binary representation of $K$:
+\begin{lstlisting}[style=wolfram]
+bits   = IntegerDigits[KA, 2];          (* 2048 binary digits *)
+aesKey = FromDigits[Take[bits, 256], 2];
+IntegerString[aesKey, 16, 64]
+\end{lstlisting}
+\bignum[AES-256 key (binary, $4 \times 64$ bits)]{aes_key_bin}
+\bignum[AES-256 key (hex)]{aes_key_hex}
+\bignum[AES-256 key (decimal)]{aes_key_dec}
+\noindent Alice and Bob obtain the same 256-bit key without ever transmitting it. In practice the shared secret is passed through a key derivation function, e.g. $\text{SHA-256}(K)$ or HKDF (RFC 5869), so that every bit of the key depends on all 2048 bits of $K$; the truncation above is the direct method asked for by the assignment.
+
+% ============================================================================
+% 9. SECURITY
+% ============================================================================
+\section{Security Remarks}
+\begin{itemize}
+    \item \textbf{Textbook RSA is deterministic and malleable:} the same $m$ always gives the same $c$, and $c \cdot 2^e$ decrypts to $2m$. Real systems apply randomized padding (RSA-OAEP, PKCS\#1 v2.2) before exponentiation.
+    \item \textbf{Key length:} 2048-bit RSA and 2048-bit DLP groups give about 112 bits of security (NIST SP 800-57 \cite{nist57}); 3072 bits are needed for 128-bit security.
+    \item \textbf{ElGamal ephemeral key:} $k$ must never be reused. If $(c_1, c_2)$ and $(c_1, c_2')$ use the same $k$ and $m$ is known, then $m' = c_2' \cdot c_2^{-1} \cdot m \bmod p$.
+    \item \textbf{Man-in-the-middle:} unauthenticated Diffie-Hellman can be attacked by Eve replacing $A$ and $B$ with her own values. The public values must be authenticated with digital signatures (as in TLS 1.3) -- the subject of Laboratory work nr. 6.
+    \item \textbf{Hybrid encryption:} asymmetric operations are slow, so they are used only to establish a symmetric key (here the AES-256 key), with which the bulk data is then encrypted.
+\end{itemize}
+
+% ============================================================================
+% 10. CONCLUSIONS
+% ============================================================================
+\section{Conclusions}
+\begin{enumerate}
+    \item The message \texttt{"Pavlov Iulian"} was encoded as ASCII $\to$ hex $\to$ decimal ($m = 6368416212412212631560287510894$) and successfully encrypted and decrypted with \textbf{RSA} using a 2048-bit modulus $n$, $e = 65537$ and $d = e^{-1} \bmod \varphi(n)$.
+    \item The same message was encrypted and decrypted with \textbf{ElGamal} in the 2048-bit RFC 3526 group with $g = 2$; the ciphertext $(c_1, c_2)$ is twice the size of the plaintext, and the encryption is randomized by the ephemeral key $k$.
+    \item Alice and Bob performed the \textbf{Diffie-Hellman} exchange over the same group with random secrets $a$ and $b$, obtained the same 2048-bit secret $K = g^{ab} \bmod p$ and derived from it the common \textbf{AES-256} key.
+    \item The security of RSA rests on the integer factorisation problem, while ElGamal and Diffie-Hellman rest on the discrete logarithm problem; the Wolfram Language handles the required 2048-bit arithmetic directly through \texttt{PowerMod}, \texttt{RandomPrime} and \texttt{RandomInteger}.
+\end{enumerate}
+
+% ============================================================================
+% 11. BIBLIOGRAPHY
+% ============================================================================
+\begin{thebibliography}{9}
+\bibitem{dh} W. Diffie, M. Hellman. \textit{New Directions in Cryptography}. IEEE Transactions on Information Theory, 22(6), pp. 644--654, 1976.
+\bibitem{rsa} R. Rivest, A. Shamir, L. Adleman. \textit{A Method for Obtaining Digital Signatures and Public-Key Cryptosystems}. Communications of the ACM, 21(2), pp. 120--126, 1978.
+\bibitem{elgamal} T. ElGamal. \textit{A Public Key Cryptosystem and a Signature Scheme Based on Discrete Logarithms}. IEEE Transactions on Information Theory, 31(4), pp. 469--472, 1985.
+\bibitem{rfc3526} T. Kivinen, M. Kojo. \textit{RFC 3526: More Modular Exponential (MODP) Diffie-Hellman Groups for IKE}. IETF, 2003.
+\bibitem{nist57} NIST. \textit{SP 800-57 Part 1 Rev. 5: Recommendation for Key Management}. 2020.
+\bibitem{stallings} W. Stallings. \textit{Cryptography and Network Security: Principles and Practice}. 8th Edition, Pearson, 2020.
+\bibitem{wolfram} Wolfram Research. \textit{Wolfram Language Documentation: PowerMod, RandomPrime, RandomInteger}. \url{https://reference.wolfram.com}
+\end{thebibliography}
+
+% ============================================================================
+% 12. GITHUB REPOSITORY
+% ============================================================================
+\section{GitHub Repository}
+The Wolfram script, verification script, LaTeX source and assets for this laboratory work are version-controlled and hosted on GitHub:
+\begin{itemize}
+    \item \textbf{Repository URL}: \url{https://github.com/PavlovIulian/CryptographyAndSecurity}
+    \item \textbf{Project}: Cryptography and Security -- Laboratory Work 5
+    \item \textbf{Author}: Iulian Pavlov (FAF-241)
+\end{itemize}
+
+\end{document}

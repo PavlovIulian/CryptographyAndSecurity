@@ -14,3 +14,6 @@ tectonic
 *.xdv
 *.fdb_latexmk
 *.fls
+
+# Python
+__pycache__/

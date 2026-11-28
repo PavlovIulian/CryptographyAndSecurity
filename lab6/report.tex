@@ -1,0 +1,455 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{newunicodechar}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+
+% Adjust header height for fancyhdr
+\setlength{\headheight}{15pt}
+\addtolength{\topmargin}{-3pt}
+
+% Romanian Unicode support for standard pdflatex
+\newunicodechar{Ă}{\v{A}}
+\newunicodechar{ă}{\v{a}}
+\newunicodechar{Â}{\^{A}}
+\newunicodechar{â}{\^{a}}
+\newunicodechar{Î}{\^{I}}
+\newunicodechar{î}{\^{i}}
+\newunicodechar{Ș}{\c{S}}
+\newunicodechar{ș}{\c{s}}
+\newunicodechar{Ț}{\c{T}}
+\newunicodechar{ț}{\c{t}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=blue
+}
+
+% Code listing configuration matching lab style
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codegreen}{rgb}{0.13,0.55,0.13}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    frame=single, 
+    rulecolor=\color{gray!40},
+    breaklines=true, 
+    columns=fullflexible,
+    keepspaces=true, 
+    showstringspaces=false, 
+    upquote=true,
+    extendedchars=true,
+    literate=
+        {Ă}{{\v{A}}}1
+        {ă}{{\v{a}}}1
+        {Â}{{\^{A}}}1
+        {â}{{\^{a}}}1
+        {Î}{{\^{I}}}1
+        {î}{{\^{i}}}1
+        {Ș}{{\c{S}}}1
+        {ș}{{\c{s}}}1
+        {Ț}{{\c{T}}}1
+        {ț}{{\c{t}}}1
+}
+
+\lstdefinestyle{csharpstyle}{
+    language={[Sharp]C},
+    backgroundcolor=\color{codebg},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{gray!40},
+    upquote=true,
+    extendedchars=true,
+    literate=
+        {Ă}{{\v{A}}}1
+        {ă}{{\v{a}}}1
+        {Â}{{\^{A}}}1
+        {â}{{\^{a}}}1
+        {Î}{{\^{I}}}1
+        {î}{{\^{i}}}1
+        {Ș}{{\c{S}}}1
+        {ș}{{\c{s}}}1
+        {Ț}{{\c{T}}}1
+        {ț}{{\c{t}}}1
+}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Cryptography and Security -- Lab 6}
+\rhead{Iulian Pavlov, FAF-241}
+\cfoot{\thepage}
+
+\lstdefinestyle{wolfram}{
+    language=Mathematica,
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{gray!40},
+    upquote=true,
+    morekeywords={PowerMod,RandomPrime,RandomInteger,PrimeQ,GCD,Mod,IntegerDigits,FromDigits,ToCharacterCode,FromCharacterCode,IntegerString,Length,Take,StringRiffle,If,While,Print}
+}
+\lstdefinestyle{number}{
+    basicstyle=\ttfamily\scriptsize,
+    backgroundcolor=\color{white},
+    frame=leftline,
+    rulecolor=\color{blue!50},
+    xleftmargin=1em,
+    breaklines=true,
+    columns=fixed
+}
+\newcommand{\bignum}[2][]{\lstinputlisting[style=number,title={#1}]{out/#2.txt}}
+
+\begin{document}
+
+% ============================================================================
+% 1. TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+    \includegraphics[width=0.3\textwidth]{logo.png} \\[0.2cm]
+
+    \textbf{MINISTRY OF EDUCATION, CULTURE AND RESEARCH \\ OF THE REPUBLIC OF MOLDOVA} \\[0.3cm]
+
+    \textbf{Technical University of Moldova \\ Faculty of Computers, Informatics and Microelectronics \\ Department of Software and Automation Engineering} \\[2cm]
+
+    \textbf{Iulian Pavlov, FAF-241}\\[0.5cm]
+
+    \Huge \textbf{Report} \\[0.5cm]
+
+    \large Laboratory work nr. 6 \\[0.5cm]
+
+    \textbf{Hash Functions and Digital Signatures: \\ RSA (Whirlpool) and ElGamal (RIPEMD-320) Signatures} \\[2.8cm]
+
+    \begin{flushright}
+        \textit{Checked by:} \\
+        \textbf{Zaica Maia}, \textit{University Assistant} \\
+        Department of Software and Automation Engineering, \\
+        FCIM Faculty, UTM
+    \end{flushright}
+    \vfill
+
+    Chișinău -- 2026
+\end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================================
+% 2. OBJECTIVES
+% ============================================================================
+\section{Objectives}
+\begin{enumerate}
+    \item Study cryptographic hash functions, their security properties and the hash-then-sign paradigm of digital signatures.
+    \item Using the Wolfram Language (\texttt{wolframalpha.com} / Wolfram Mathematica), generate the keys, sign the message $m$ obtained in Laboratory work nr. 2 and validate the signature with the \textbf{RSA} signature scheme, with a modulus $n$ of at least \textbf{3072 bits} (Task 2).
+    \item Sign and validate the same message with the \textbf{ElGamal} signature scheme in the 2048-bit group $(p, g = 2)$ given in the assignment (Task 3).
+    \item Select the hash algorithms with the formula $i = (k \bmod 24) + 1$, where $k$ is the student's number in the group list.
+    \item Comment in detail every step of the algorithms.
+\end{enumerate}
+
+% ============================================================================
+% 3. VARIANT
+% ============================================================================
+\section{Variant Selection}
+The student's number in the group list is $k = 19$ (Variant 19 of Laboratory work nr. 2), so
+\begin{equation*}
+    i = (19 \bmod 24) + 1 = 19 + 1 = 20.
+\end{equation*}
+\begin{table}[H]
+\centering
+\caption{Hash functions assigned for $i = 20$}
+\begin{tabular}{llll}
+\toprule
+\textbf{Task} & \textbf{Signature} & \textbf{List item 20} & \textbf{Digest size} \\
+\midrule
+Task 2 & RSA & \textbf{Whirlpool} & 512 bits \\
+Task 3 & ElGamal & \textbf{RIPEMD-320} & 320 bits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% 4. THEORY
+% ============================================================================
+\section{Theoretical Background}
+
+\subsection{Cryptographic Hash Functions}
+A hash function $H : \{0,1\}^* \to \{0,1\}^{\ell}$ maps a message of arbitrary length to a fixed-length digest. For cryptographic use it must satisfy:
+\begin{itemize}
+    \item \textbf{Preimage resistance} (one-way): given $h$, finding $m$ with $H(m) = h$ costs about $2^{\ell}$ operations.
+    \item \textbf{Second-preimage resistance}: given $m$, finding $m' \ne m$ with $H(m') = H(m)$ costs about $2^{\ell}$.
+    \item \textbf{Collision resistance}: finding any $m \ne m'$ with $H(m) = H(m')$ costs about $2^{\ell/2}$ (birthday bound).
+    \item \textbf{Avalanche effect}: changing one input bit changes on average half of the output bits.
+\end{itemize}
+
+\subsection{Whirlpool}
+Whirlpool (Rijmen and Barreto, 2000 \cite{whirlpool}; ISO/IEC 10118-3) produces a \textbf{512-bit} digest. It uses the Miyaguchi-Preneel construction around a dedicated AES-like 512-bit block cipher $W$: the state is an $8 \times 8$ byte matrix transformed in 10 rounds by SubBytes (an 8-bit S-box), ShiftColumns, MixRows (multiplication by an MDS matrix over $GF(2^8)$) and AddRoundKey. The message is padded and processed in 512-bit blocks: $H_i = W_{H_{i-1}}(m_i) \oplus H_{i-1} \oplus m_i$. Its collision resistance is $2^{256}$.
+
+\subsection{RIPEMD-320}
+RIPEMD-160 (Dobbertin, Bosselaers, Preneel, 1996 \cite{ripemd}) is a Merkle-Damgård hash with two \textbf{parallel lines} of 5 rounds $\times$ 16 steps on 32-bit words, each line using different message-word orders, rotations, constants and Boolean functions. \textbf{RIPEMD-320} is the extended variant: the two lines are not combined at the end, so the state is 10 words (320 bits), and after every round one register is exchanged between the lines (round 1: $B \leftrightarrow B'$, 2: $D \leftrightarrow D'$, 3: $A \leftrightarrow A'$, 4: $C \leftrightarrow C'$, 5: $E \leftrightarrow E'$). It gives a longer digest but the \textbf{same security level as RIPEMD-160}; it is meant for applications needing a longer hash value.
+
+\subsection{Digital Signatures}
+A digital signature provides \textbf{authenticity} (the signer is who they claim to be), \textbf{integrity} (the message was not changed) and \textbf{non-repudiation} (the signer cannot deny it). It is the reverse use of a public-key system: the signer uses the \emph{private} key, anyone verifies with the \emph{public} key. The message is first hashed (\textbf{hash-then-sign}): the signature is computed on $h = H(m)$, which is short, of fixed size, and smaller than the modulus, and the security of the signature also requires the collision resistance of $H$.
+
+\subsection{RSA Signature}
+\begin{enumerate}
+    \item \textbf{Keys:} as in RSA encryption: $n = pq$, $\varphi(n) = (p-1)(q-1)$, $\gcd(e, \varphi(n)) = 1$, $d = e^{-1} \bmod \varphi(n)$.
+    \item \textbf{Signing:} $h = H(m)$ (as an integer, $h < n$); $s = h^d \bmod n$. The signer sends $(m, s)$.
+    \item \textbf{Verification:} the verifier computes $h = H(m)$ and $h' = s^e \bmod n$; the signature is valid iff $h' = h$.
+\end{enumerate}
+Correctness: $s^e = h^{de} \equiv h \pmod n$, exactly as for RSA decryption.
+
+\subsection{ElGamal Signature}
+Public parameters: a prime $p$ and a generator $g$.
+\begin{enumerate}
+    \item \textbf{Keys:} private $x$, $1 < x < p-1$; public $y = g^x \bmod p$.
+    \item \textbf{Signing:} $h = H(m)$; choose a random $k$ with $1 < k < p-1$ and $\gcd(k, p-1) = 1$ (so that $k^{-1} \bmod (p-1)$ exists);
+    \begin{equation*}
+        r = g^k \bmod p, \qquad s = (h - x r) \cdot k^{-1} \bmod (p-1).
+    \end{equation*}
+    The signature is the pair $(r, s)$ (if $s = 0$ a new $k$ is chosen).
+    \item \textbf{Verification:} accept iff $0 < r < p$ and
+    \begin{equation*}
+        g^{h} \equiv y^{r} \cdot r^{s} \pmod p.
+    \end{equation*}
+\end{enumerate}
+Correctness: from the definition of $s$, $ks \equiv h - xr \pmod{p-1}$, so $h \equiv xr + ks \pmod{p-1}$ and, by Fermat's little theorem (exponents work modulo $p-1$),
+$g^h = g^{xr} g^{ks} = (g^x)^r (g^k)^s = y^r r^s \pmod p$.
+
+% ============================================================================
+% 5. ENVIRONMENT AND MESSAGE
+% ============================================================================
+\section{Working Environment and the Message}
+
+\subsection{Tools}
+The signature algorithms are written in the \textbf{Wolfram Language} in \texttt{lab6.wl} (Mathematica, the free Wolfram Cloud notebook, or \texttt{wolframscript -file lab6.wl}). As in Lab 5, the secrets were drawn once from a cryptographically secure generator and fixed (\texttt{useReportValues = True}) so the script reproduces the numbers below; \texttt{useReportValues = False} draws new ones with \texttt{RandomPrime} / \texttt{RandomInteger}.
+
+Whirlpool and RIPEMD-320 are \textbf{not among the built-in \texttt{Hash[]} types} of the Wolfram Language, so the digests were computed outside Wolfram and pasted in hexadecimal, as the assignment allows:
+\begin{itemize}
+    \item Whirlpool -- OpenSSL 3: \texttt{openssl dgst -provider legacy -provider default -whirlpool message.txt};
+    \item RIPEMD-320 -- the reference algorithm implemented in \texttt{ripemd320.py}, validated against the official test vectors of the RIPEMD authors \cite{ripemdpage}:
+\end{itemize}
+\begin{lstlisting}
+RIPEMD-320("")    = 22d65d5661536cdc75c1fdf5c6de7b41b9f27325ebc61e8557177d705a0ec880151c3a32a00899b8
+RIPEMD-320("a")   = ce78850638f92658a5a585097579926dda667a5716562cfcf6fbe77f63542f99b04705d6970dff5d
+RIPEMD-320("abc") = de4c01b3054f8930a79d09ae738e92301e5a17085beffdc1b8d116713e74f82fa942d64cdbc4682d
+\end{lstlisting}
+The script \texttt{generate.py} recomputes and checks every value with exact integer arithmetic.
+
+\subsection{The Message $m$}
+The message is the plaintext recovered by frequency analysis in Laboratory work nr. 2 (Variant 19), the fragment about Kerckhoffs' principles. It is stored in \texttt{message.txt} as one ASCII paragraph (the lines of the Lab 2 listing joined with a single space, no trailing newline): \textbf{3939 bytes}, beginning and ending with
+\begin{lstlisting}
+from these two fundamental principles for selecting usable f ...
+... in the firstcolumn, all the second letters in the next column, and so on.
+\end{lstlisting}
+Because the signature is computed on the hash, \emph{the exact bytes} matter: a single changed character produces a completely different digest.
+
+% ============================================================================
+% 6. TASK 2: RSA
+% ============================================================================
+\section{Task 2: RSA Signature with Whirlpool}
+
+\subsection{Step 1: Hashing the Message}
+\begin{lstlisting}
+$ openssl dgst -provider legacy -provider default -whirlpool message.txt
+\end{lstlisting}
+\bignum[Whirlpool($m$), hexadecimal (512 bits)]{rsa_hash_hex}
+Converted from hexadecimal to decimal (\texttt{rapidtables.com} or Wolfram):
+\begin{lstlisting}[style=wolfram]
+h = FromDigits["60cde05537492e8e46a6b4580c419a6be35ef4c9b7e6e970805fbf3196...", 16];
+\end{lstlisting}
+\bignum[$h$ (decimal)]{rsa_hash_dec}
+
+\subsection{Step 2: Generating $p$, $q$ and $n$ (3072 bits)}
+To obtain $n$ of \textbf{exactly 3072 bits}, $p$ and $q$ are 1536-bit primes with the two top bits set:
+\begin{lstlisting}[style=wolfram]
+p = RandomPrime[{2^1535 + 2^1534, 2^1536 - 1}];
+q = RandomPrime[{2^1535 + 2^1534, 2^1536 - 1}];
+n = p q;
+Length[IntegerDigits[n, 2]]       (* 3072 *)
+phi = (p - 1) (q - 1);
+\end{lstlisting}
+\bignum[$p$ (1536 bits)]{rsa_p}
+\bignum[$q$ (1536 bits)]{rsa_q}
+\bignum[$n = pq$ (3072 bits, public)]{rsa_n}
+\bignum[$\varphi(n)$ (secret)]{rsa_phi}
+
+\subsection{Step 3: Public and Private Exponents}
+\begin{lstlisting}[style=wolfram]
+e = 65537;
+GCD[e, phi]                       (* 1 -> e is valid *)
+d = PowerMod[e, -1, phi];         (* d = e^-1 mod phi(n) *)
+\end{lstlisting}
+\bignum[$d$ (private key)]{rsa_d}
+\noindent Public key: $(e, n) = (65537, n)$. Private key: $(d, n)$.
+
+\subsection{Step 4: Signing}
+The condition $h < n$ holds (512 $<$ 3072 bits). The signer raises the hash to the private exponent:
+\begin{lstlisting}[style=wolfram]
+s = PowerMod[h, d, n];
+\end{lstlisting}
+\bignum[$s = h^d \bmod n$ (signature)]{rsa_s}
+The signed message sent to the receiver is the pair $(m, s)$.
+
+\subsection{Step 5: Verification}
+The receiver hashes the received $m$ with Whirlpool independently, and recovers the hash from the signature with the public key:
+\begin{lstlisting}[style=wolfram]
+hCheck = PowerMod[s, e, n];
+hCheck == h                        (* True -> signature valid *)
+\end{lstlisting}
+\bignum[$s^e \bmod n$]{rsa_verify}
+$s^e \bmod n = h$, so \textbf{the signature is valid}: $m$ was signed by the owner of $d$ and was not modified.
+
+\textbf{Negative test.} Replacing the first ``\texttt{kerckhoffs}'' with ``\texttt{Kerckhoffs}'' (one bit changed) gives the Whirlpool digest
+\bignum{rsa_bad_hash_hex}
+which differs from $s^e \bmod n$, so the modified message is \textbf{rejected}.
+
+% ============================================================================
+% 7. TASK 3: ELGAMAL
+% ============================================================================
+\section{Task 3: ElGamal Signature with RIPEMD-320}
+
+\subsection{Step 1: Hashing the Message}
+\begin{lstlisting}
+$ python3 ripemd320.py   # ripemd320(message.txt bytes)
+\end{lstlisting}
+\bignum[RIPEMD-320($m$), hexadecimal (320 bits)]{elg_hash_hex}
+\begin{lstlisting}[style=wolfram]
+h = FromDigits["002c05b20e69e1568495112af808f09e3a5423098ca7abac7cc432a5dc...", 16];
+\end{lstlisting}
+\bignum[$h$ (decimal)]{elg_hash_dec}
+\noindent The digest begins with the byte \texttt{00}, so as an integer $h$ has fewer than 320 significant bits; this has no effect on the scheme. Since $h < p - 1$, no reduction is needed.
+
+\subsection{Step 2: Public Parameters and Keys}
+$p$ is the 2048-bit RFC 3526 safe prime given in the assignment and $g = 2$.
+\begin{lstlisting}[style=wolfram]
+p = 3231700607131100730015351347782516336248805713348907517458843413926...;
+g = 2;
+x = RandomInteger[{2, p - 2}];   (* private key *)
+y = PowerMod[g, x, p];           (* public key  *)
+\end{lstlisting}
+\bignum[$x$ (private key)]{elg_x}
+\bignum[$y = g^x \bmod p$ (public key)]{elg_y}
+
+\subsection{Step 3: The Ephemeral Key $k$}
+$k$ must be invertible modulo $p - 1$. Because $p - 1 = 2q$ with $q$ prime, this means $k$ must be \textbf{odd} and different from $q$:
+\begin{lstlisting}[style=wolfram]
+k = RandomInteger[{2, p - 2}];
+While[GCD[k, p - 1] != 1, k = RandomInteger[{2, p - 2}]];
+GCD[k, p - 1]                    (* 1 *)
+kInv = PowerMod[k, -1, p - 1];
+\end{lstlisting}
+\bignum[$k$ (ephemeral secret)]{elg_k}
+\bignum[$k^{-1} \bmod (p-1)$]{elg_kinv}
+
+\subsection{Step 4: Signing}
+\begin{lstlisting}[style=wolfram]
+r = PowerMod[g, k, p];
+s = Mod[(h - x r) kInv, p - 1];
+\end{lstlisting}
+\bignum[$r = g^k \bmod p$]{elg_r}
+\bignum[$s = (h - xr)\,k^{-1} \bmod (p-1)$]{elg_s}
+The signature is $(r, s)$; $s \ne 0$, so it is accepted.
+
+\subsection{Step 5: Verification}
+The verifier checks $0 < r < p$ and compares both sides of $g^h \equiv y^r r^s \pmod p$:
+\begin{lstlisting}[style=wolfram]
+lhs = PowerMod[g, h, p];
+rhs = Mod[PowerMod[y, r, p] PowerMod[r, s, p], p];
+lhs == rhs                       (* True -> signature valid *)
+\end{lstlisting}
+\bignum[$g^h \bmod p$]{elg_lhs}
+\bignum[$y^r \cdot r^s \bmod p$]{elg_rhs}
+Both sides are equal, so \textbf{the ElGamal signature is valid}.
+
+\textbf{Negative test.} For the modified message (\texttt{kerckhoffs} $\to$ \texttt{Kerckhoffs}) RIPEMD-320 gives
+\bignum{elg_bad_hash_hex}
+and $g^{h'} \not\equiv y^r r^s \pmod p$: the forged message is \textbf{rejected}.
+
+% ============================================================================
+% 8. SECURITY
+% ============================================================================
+\section{Security Remarks}
+\begin{itemize}
+    \item \textbf{Never reuse $k$ in ElGamal.} With two signatures $(r, s_1), (r, s_2)$ made with the same $k$: $k \equiv (h_1 - h_2)(s_1 - s_2)^{-1} \pmod{p-1}$ (when invertible), and then $x \equiv (h_1 - k s_1) r^{-1}$ -- the private key is recovered. The same flaw broke the Sony PlayStation 3 ECDSA keys in 2010.
+    \item \textbf{Textbook RSA signatures} are multiplicative: $s_1 s_2$ is a valid signature of $h_1 h_2$. Hashing prevents choosing the signed values freely, and in practice RSA-PSS or PKCS\#1 v1.5 padding is applied to $h$.
+    \item \textbf{Hash choice:} the signature is only as strong as the hash: a collision $H(m) = H(m')$ lets a signature on $m$ be reused on $m'$. Whirlpool (512 bits) offers $2^{256}$ collision resistance; RIPEMD-320 offers the security of RIPEMD-160 ($\approx 2^{80}$), below modern recommendations.
+    \item \textbf{Key sizes:} 3072-bit RSA $\approx$ 128-bit security; the 2048-bit DLP group $\approx$ 112-bit security \cite{nist57}.
+\end{itemize}
+
+% ============================================================================
+% 9. CONCLUSIONS
+% ============================================================================
+\section{Conclusions}
+\begin{enumerate}
+    \item For student number $k = 19$, the formula $i = (k \bmod 24) + 1 = 20$ selected \textbf{Whirlpool} for the RSA signature and \textbf{RIPEMD-320} for the ElGamal signature.
+    \item The 3939-byte message from Laboratory work nr. 2 was hashed with Whirlpool, signed with \textbf{RSA} using a 3072-bit modulus ($s = h^d \bmod n$), and successfully verified with the public key ($s^e \bmod n = h$).
+    \item The same message was hashed with RIPEMD-320 and signed with \textbf{ElGamal} in the 2048-bit group with $g = 2$, using an ephemeral key $k$ coprime to $p - 1$; the verification equation $g^h \equiv y^r r^s \pmod p$ holds.
+    \item Changing a single letter of the message changes the digests completely and both signatures are rejected, which demonstrates the integrity guarantee provided by hash-then-sign.
+\end{enumerate}
+
+% ============================================================================
+% 10. BIBLIOGRAPHY
+% ============================================================================
+\begin{thebibliography}{9}
+\bibitem{whirlpool} P. Barreto, V. Rijmen. \textit{The WHIRLPOOL Hashing Function}. NESSIE submission, revised 2003; ISO/IEC 10118-3:2004.
+\bibitem{ripemd} H. Dobbertin, A. Bosselaers, B. Preneel. \textit{RIPEMD-160: A Strengthened Version of RIPEMD}. Fast Software Encryption, LNCS 1039, Springer, 1996.
+\bibitem{ripemdpage} A. Bosselaers. \textit{The hash function RIPEMD-160} (test vectors for RIPEMD-128/160/256/320). \url{https://homes.esat.kuleuven.be/~bosselae/ripemd160.html}
+\bibitem{rsa} R. Rivest, A. Shamir, L. Adleman. \textit{A Method for Obtaining Digital Signatures and Public-Key Cryptosystems}. Communications of the ACM, 21(2), 1978.
+\bibitem{elgamal} T. ElGamal. \textit{A Public Key Cryptosystem and a Signature Scheme Based on Discrete Logarithms}. IEEE Transactions on Information Theory, 31(4), 1985.
+\bibitem{rfc3526} T. Kivinen, M. Kojo. \textit{RFC 3526: More Modular Exponential (MODP) Diffie-Hellman Groups for IKE}. IETF, 2003.
+\bibitem{nist57} NIST. \textit{SP 800-57 Part 1 Rev. 5: Recommendation for Key Management}. 2020.
+\bibitem{stallings} W. Stallings. \textit{Cryptography and Network Security: Principles and Practice}. 8th Edition, Pearson, 2020.
+\end{thebibliography}
+
+% ============================================================================
+% 11. GITHUB REPOSITORY
+% ============================================================================
+\section{GitHub Repository}
+The Wolfram script, the hash and verification scripts, the LaTeX source and assets for this laboratory work are version-controlled and hosted on GitHub:
+\begin{itemize}
+    \item \textbf{Repository URL}: \url{https://github.com/PavlovIulian/CryptographyAndSecurity}
+    \item \textbf{Project}: Cryptography and Security -- Laboratory Work 6
+    \item \textbf{Author}: Iulian Pavlov (FAF-241)
+\end{itemize}
+
+\end{document}
